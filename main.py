@@ -37,6 +37,11 @@ def init_db():
 init_db()
 
 
+def row_to_task(row):
+    """Turn a database row into the same shape A1 returned."""
+    return {"id": row["id"], "title": row["title"], "done": bool(row["done"])}
+
+
 @app.exception_handler(RequestValidationError)
 async def validation_error_handler(request, exc):
     return JSONResponse(
@@ -89,19 +94,24 @@ def health():
 @app.get("/tasks")
 def list_tasks():
     """Return all tasks."""
-    return tasks
+    conn = get_db()
+    rows = conn.execute("SELECT * FROM tasks").fetchall()
+    conn.close()
+    return [row_to_task(row) for row in rows]
 
 
 @app.get("/tasks/{task_id}")
 def get_task(task_id: int):
     """Return one task by id, or 404 if it doesn't exist."""
-    task = find_task(task_id)
-    if task is None:
+    conn = get_db()
+    row = conn.execute("SELECT * FROM tasks WHERE id = ?", (task_id,)).fetchone()
+    conn.close()
+    if row is None:
         return JSONResponse(
             status_code=404,
             content={"error": f"Task {task_id} not found"},
         )
-    return task
+    return row_to_task(row)
 
 
 @app.post("/tasks")
