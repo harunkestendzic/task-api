@@ -1,9 +1,41 @@
+import sqlite3
+
 from fastapi import FastAPI, Response
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from fastapi.exceptions import RequestValidationError
 
 app = FastAPI()
+
+
+def get_db():
+    conn = sqlite3.connect("tasks.db")  # creates the file if missing
+    conn.row_factory = sqlite3.Row  # lets you read columns by name
+    return conn
+
+
+def init_db():
+    """Create the tasks table and seed it only if it is empty."""
+    conn = get_db()
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS tasks (
+            id INTEGER PRIMARY KEY,
+            title TEXT NOT NULL,
+            done BOOLEAN NOT NULL DEFAULT 0
+        )
+    """)
+    count = conn.execute("SELECT COUNT(*) FROM tasks").fetchone()[0]
+    if count == 0:
+        conn.executemany(
+            "INSERT INTO tasks (title, done) VALUES (?, ?)",
+            [("Buy milk", 0), ("Write report", 0), ("Call mom", 1)],
+        )
+    conn.commit()
+    conn.close()
+
+
+init_db()
+
 
 @app.exception_handler(RequestValidationError)
 async def validation_error_handler(request, exc):
