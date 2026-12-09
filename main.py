@@ -117,16 +117,19 @@ def get_task(task_id: int):
 @app.post("/tasks")
 def create_task(body: TaskCreate):
     """Create a new task. Title is required and must not be empty."""
-    global next_id
     title = body.title.strip()
     if not title:
         return JSONResponse(
             status_code=400,
             content={"error": "title must not be empty"},
         )
-    task = {"id": next_id, "title": title, "done": False}
-    next_id += 1
-    tasks.append(task)
+    conn = get_db()
+    cursor = conn.execute(
+        "INSERT INTO tasks (title, done) VALUES (?, ?)", (title, 0)
+    )
+    conn.commit()
+    conn.close()
+    task = {"id": cursor.lastrowid, "title": title, "done": False}
     return JSONResponse(status_code=201, content=task)
 
 
