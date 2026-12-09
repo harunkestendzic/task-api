@@ -1,3 +1,6 @@
 __pycache__/
 .venv/
 body.json
+tasks.db
+.venv/
+tasks.db

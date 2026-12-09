@@ -1,43 +1,41 @@
-# Task API
+# Task API (SQLite)
 
-A small CRUD API for a to-do list, built with FastAPI. Tasks are stored in memory, so they reset when the server restarts.
+A CRUD task API built with FastAPI. Tasks are stored in a SQLite database
+(`tasks.db`), so they survive server restarts.
 
-## Install and run
+## Why SQLite
+- The whole database is a single file, with no server to install or run.
+- Zero setup: the file and table are created automatically on first run.
+- Data survives restarts, unlike the in-memory list from Assignment 1.
 
-```powershell
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-pip install "fastapi[standard]"
+## Run it
+```
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
 fastapi dev main.py
 ```
+The server starts at http://127.0.0.1:8000 (docs at /docs).
 
-The server runs at http://localhost:8000. Swagger UI is at http://localhost:8000/docs.
+## The database
+`tasks.db` is created automatically on first start, with a `tasks` table
+(`id`, `title`, `done`) and three example tasks, added only if the table is
+empty. It is git-ignored, so every clone starts fresh.
 
 ## Endpoints
+- `GET /tasks`
+- `GET /tasks/{id}`
+- `POST /tasks`
+- `PUT /tasks/{id}`
+- `DELETE /tasks/{id}`
 
-| Method | Path | Description | Success | Errors |
-|---|---|---|---|---|
-| GET | `/` | API description | 200 | — |
-| GET | `/health` | Health check | 200 | — |
-| GET | `/tasks` | List all tasks | 200 | — |
-| GET | `/tasks/{task_id}` | Get one task | 200 | 404 |
-| POST | `/tasks` | Create a task | 201 | 400, 422 |
-| PUT | `/tasks/{task_id}` | Update title and/or done | 200 | 400, 404, 422 |
-| DELETE | `/tasks/{task_id}` | Delete a task | 204 | 404 |
+All queries use `?` placeholders, so user input is never put into the SQL text.
 
-## Example
+## DB Browser
+![tasks.db open in DB Browser](db-browser.png)
 
+## Example SQL
+```sql
+SELECT COUNT(*) FROM tasks;
 ```
-HTTP/1.1 200 OK
-content-type: application/json
-
-[{"id":1,"title":"Buy milk","done":false}, ...]
-```
-
-## Swagger UI
-
-![Swagger UI](swagger.png)
-
-## AI vs me
-
-Not done yet. This section is for Stage 7.
+<what it returned, e.g. "It returned 3, the number of rows in tasks.">
