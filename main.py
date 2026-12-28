@@ -5,6 +5,8 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from fastapi.exceptions import RequestValidationError
 
+import repository
+
 app = FastAPI()
 
 
@@ -34,6 +36,7 @@ def init_db():
 
 
 init_db()
+repository.init_db()
 
 
 def row_to_task(row):
