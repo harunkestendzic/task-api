@@ -76,23 +76,18 @@ def health():
 
 @app.get("/tasks")
 def list_tasks():
-    conn = get_db()
-    rows = conn.execute("SELECT * FROM tasks").fetchall()
-    conn.close()
-    return [row_to_task(row) for row in rows]
+    return repository.list_tasks()
 
 
 @app.get("/tasks/{task_id}")
 def get_task(task_id: int):
-    conn = get_db()
-    row = conn.execute("SELECT * FROM tasks WHERE id = ?", (task_id,)).fetchone()
-    conn.close()
-    if row is None:
+    task = repository.get_task(task_id)
+    if task is None:
         return JSONResponse(
             status_code=404,
             content={"error": f"Task {task_id} not found"},
         )
-    return row_to_task(row)
+    return task
 
 
 @app.post("/tasks")
