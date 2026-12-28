@@ -1,0 +1,27 @@
+services:
+  api:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      # "db" is the name of the database service below.
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD}@db:5432/tasks
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: tasks
+    volumes:
+      - taskdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "tasks"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  taskdata:
